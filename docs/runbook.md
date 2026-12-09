@@ -29,7 +29,7 @@ $ifc = "sources/ARK_NordicLCA_Office_Concrete_BuildingPermit_Revit.ifc"
 & $py web/serve.py
 ~~~
 
-Open [the local studio](http://127.0.0.1:8107/), compare 25 and 80 m², click a window, then download a CSV or USD overlay. Use /?reel=1 for the optional client-side capture, which downloads via the browser and does not write to the server. Rebuild in a fresh checkout if changing geometry sources or compiler versions. The converter treats an existing geometry manifest as a no-op; do not mix independent snapshots.
+Open [the local studio](http://127.0.0.1:8107/), compare 269 and 861 sq ft, click a window, then download a CSV or USD overlay. Use /?reel=1 for the optional client-side capture, which downloads via the browser and does not write to the server. Rebuild in a fresh checkout if changing geometry sources or compiler versions. The converter treats an existing geometry manifest as a no-op; do not mix independent snapshots.
 
 ### Optional: mapped district
 
@@ -77,4 +77,4 @@ Use -SelfTest to additionally exercise the façade extension. For the optional t
 & $py web/verify_replay.py
 ~~~
 
-The first test needs a Git checkout, but no generated or private assets. The others check the running server against the prepared design and weather. Add --require-live only to test a freshly authenticated bridge against the matching Forma revision. The observed 738-byte GraphQL response is not a promised payload size. Both server and tests support an alternate --port.
+Use the solar chart tabs for summer or winter. Hover over the comparison or move the date slider to read both modeled values in kBtu. To check the actual seasonal HTTP series and its consistency with the daily replay, run web/verify_timeseries.py with the same Python and port. CSV includes explicitly labeled SI and US columns; OpenUSD and the physics engine remain SI. The first test needs a Git checkout, but no generated or private assets. The others check the running server against the prepared design and weather. Add --require-live only to test a freshly authenticated bridge against the matching Forma revision. The observed 738-byte GraphQL response is not a promised payload size. Both server and tests support an alternate --port.

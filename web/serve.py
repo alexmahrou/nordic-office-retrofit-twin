@@ -11,8 +11,10 @@ R=D.parent
 sys.path.insert(0,str(R/'facade'))
 from optimize_building import solve
 from replay import run as replay_day
+from timeseries import SeasonStudy
 catalog=json.loads((R/'facade'/'building-catalog.json').read_text(encoding='utf8'))
 windows={w['tag']:w for w in catalog['windows']}
+season_study=SeasonStudy(windows)
 public=[{k:v for k,v in w.items() if k not in ('options','base')} for w in windows.values()]
 src_bytes=(R/'geometry'/'Nordic-Concrete.usdc').stat().st_size
 src=json.loads((R/'geometry'/'Nordic-Concrete.json').read_text(encoding='utf8'))['summary']
@@ -53,9 +55,9 @@ def scenario(budget,winter,scope,level):
 def shade_csv(plan):
     b=io.StringIO()
     a=csv.writer(b)
-    a.writerow(('revit_tag','ifc_guid','facade','level','option','depth_m','tilt_deg','panel_m2','2024_summer_direct_kwh_blocked','2024_winter_direct_kwh_blocked'))
+    a.writerow(('revit_tag','ifc_guid','facade','level','option','depth_m','tilt_deg','panel_m2','2024_summer_direct_kwh_blocked','2024_winter_direct_kwh_blocked','depth_in','panel_sq_ft','2024_summer_direct_kbtu_blocked','2024_winter_direct_kbtu_blocked'))
     for r in plan['rows']:
-        a.writerow([r[k] for k in ('tag','guid','scope','level','name','depth','tilt')]+[round(r[k],3) for k in ('area','summer','winter')])
+        a.writerow([r[k] for k in ('tag','guid','scope','level','name','depth','tilt')]+[round(r[k],3) for k in ('area','summer','winter')]+[round(r['depth']*39.3700787402,3),round(r['area']*10.7639104167,3),round(r['summer']*3.412141633,3),round(r['winter']*3.412141633,3)])
     return b.getvalue().encode('utf-8-sig')
 
 def shade_usd(plan):
@@ -108,7 +110,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.payload(dict(error='Same-origin access only'),status=403)
         u=urlsplit(self.path)
         q={k:v[0] for k,v in parse_qs(u.query,max_num_fields=9).items()}
-        if u.path in ('/','/app.js','/app.css','/nordic.glb','/favicon.svg','/sky.js','/world.geojson','/district.js','/reel.js','/trees.js','/district.json','/Jarvenpaa-District.usdc'):
+        if u.path in ('/','/app.js','/app.css','/nordic.glb','/favicon.svg','/sky.js','/world.geojson','/district.js','/solar-chart.js','/reel.js','/trees.js','/district.json','/Jarvenpaa-District.usdc'):
             f=D/('index.html' if u.path=='/' else u.path[1:])
             return self.file(f,'model/gltf-binary' if f.suffix=='.glb' else 'application/octet-stream' if f.suffix=='.usdc' else 'application/geo+json' if f.suffix=='.geojson' else 'text/javascript; charset=utf-8' if f.suffix=='.js' else mimetypes.guess_type(f.name)[0] or 'application/octet-stream')
         if u.path.startswith('/three/'):
@@ -127,12 +129,19 @@ class Handler(BaseHTTPRequestHandler):
                 return self.payload(dict(tag=w['tag'],guid=w['guid'],name=e['name'],properties=e['properties'],bytes=r['graphQlBytes'],revision=r['revision']))
             except (KeyError,TypeError,HTTPError,URLError,OSError,ValueError):
                 return self.payload(dict(error='Live Autodesk record unavailable. Local geometry and scenarios still work.'),status=503)
-        if u.path in ('/api/plan','/api/download','/api/replay'):
-            budget=int(q.get('budget','80'));winter=int(q.get('winter','20'));scope=q.get('scope','All');level=q.get('level','All')
+        if u.path in ('/api/plan','/api/download','/api/replay','/api/timeseries'):
+            if 'budgetSqFt' in q and 'budget' in q:raise ValueError()
+            if 'budgetSqFt' in q:
+                feet=int(q['budgetSqFt'])
+                if not 0<=feet<=3444:raise ValueError()
+                budget={269:25,861:80,1722:160}.get(feet,feet*0.09290304)
+            else:budget=int(q.get('budget','80'))
+            winter=int(q.get('winter','20'));scope=q.get('scope','All');level=q.get('level','All')
             if not 0<=budget<=320 or not 0<=winter<=60 or scope not in ('All','NW','SE','SW','NE') or level not in ('All','Level_01','Level_02','Level_03','Level_04'):raise ValueError()
             a=scenario(budget,winter,scope,level)
             if u.path=='/api/plan':return self.payload(a)
             if u.path=='/api/replay':return self.payload(replay_day(q.get('date','2024-06-21'),a,windows))
+            if u.path=='/api/timeseries':return self.payload(season_study.run(q.get('season','summer'),a))
             if q.get('format')=='csv':return self.payload(shade_csv(a),'text/csv; charset=utf-8',name='nordic-window-schedule.csv')
             if q.get('format')=='usd':return self.payload(shade_usd(a),'text/plain; charset=utf-8',name='nordic-retrofit.usda')
             raise ValueError()

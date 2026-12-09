@@ -37,3 +37,31 @@ body.district-view .stage{background:radial-gradient(ellipse at 68% 20%,#526c7d,
 #district-details h2{font-size:30px;line-height:1;letter-spacing:-.055em;margin:7px 0 12px}#district-details p{font-size:12px;color:#afc7d6;margin:7px 0 11px}#district-details hr{border:0;border-top:1px solid #344b61;margin:19px 0 13px}#city-name{display:block;text-transform:capitalize;font-size:18px;color:#ffca85}#city-study{width:100%;border:1px solid #dfa347;background:#ffbf6c;color:#1e2529;padding:10px 12px;border-radius:7px;font-weight:780;text-align:left}#city-study span{float:right}#city-focus{border-color:#496478}
 #city-id{overflow-wrap:anywhere;font-size:10px!important;color:#91a9bb!important}.city-note{border-left:2px solid #d2a461;padding-left:9px}
 @media(max-width:650px){.district-badge{left:12px;top:12px}.district-tabs{left:12px;bottom:42px}.district-tabs button{padding:5px 8px}#city-attribution{left:12px;right:auto;bottom:8px;max-width:calc(100% - 24px);text-align:left}}
+
+
+/* Seasonal weather study. A real dated series, independent of 3D rendering. */
+.feasibility{display:grid;gap:5px;margin:0 0 13px}
+.feasibility h2{margin:0;color:#f0f8ff;font-size:21px;letter-spacing:-.04em;line-height:1.15}
+.feasibility p,.study-note{margin:0;font-size:11px;color:#9eb6c8;line-height:1.45;text-wrap:pretty}
+.study-note{margin-top:9px;display:block}
+.solar-chart{margin:11px 0 8px;border:1px solid #365267;border-radius:11px;background:linear-gradient(155deg,#172c3d,#101d2d 82%);padding:9px 9px 8px;box-shadow:0 8px 20px #0002;min-width:0}
+.solar-head{display:flex;align-items:center;justify-content:space-between;gap:6px}.solar-head strong{display:block;font-size:13px;line-height:1.2;color:#eff9ff}
+.solar-head small{display:block;font-size:9px;color:#a5bbca;margin-top:3px}
+.solar-season{display:flex;padding:2px;background:#0c1621;border:1px solid #385064;border-radius:7px}
+.solar-season button{color:#afc5d6;border:0;background:none;border-radius:4px;padding:3px 5px;font-size:10px;white-space:nowrap}
+.solar-season button[aria-pressed=true]{color:#001724;background:#7bd9f6;font-weight:800}
+.solar-legend{display:flex;gap:11px;color:#baceda;font-size:9px;margin:6px 0 0}
+.solar-legend span{display:inline-flex;gap:4px;align-items:center}.solar-legend i{width:13px;height:2px;background:#86e5f8}.solar-legend span+span i{background:#ffb964}
+#solar-plot{width:100%;height:auto;min-height:84px;display:block;cursor:crosshair;touch-action:pan-y}
+.solar-grid{stroke:#476276;stroke-opacity:.65;stroke-width:.7;stroke-dasharray:2 3}.solar-axis{fill:#adc3d4;font:9px system-ui,sans-serif}
+.solar-band{fill:#fcaa62;fill-opacity:.23;stroke:none}
+.solar-existing,.solar-proposal{fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.55}
+.solar-existing{stroke:#86e5f8}.solar-proposal{stroke:#ffb964}
+.solar-rule{stroke:#eef6ff;stroke-width:.65;stroke-dasharray:3 2;opacity:.8}
+.solar-dot-before,.solar-dot-after{stroke:#102332;stroke-width:1;fill:#86e5f8}.solar-dot-after{fill:#ffb964}
+#solar-day{height:10px;margin:-1px 0 6px}.solar-readout{display:grid;grid-template-columns:1.1fr 1fr 1fr 1fr;gap:4px;margin:0;padding-top:4px;border-top:1px solid #355164;font-feature-settings:'tnum'}
+.solar-readout dt{font-size:8px;color:#a1bbcd;font-weight:650;text-transform:uppercase;letter-spacing:.055em}
+.solar-readout dd{font-size:12px;line-height:1.3;color:#eef8ff;font-weight:750;margin:0}
+#solar-daily-blocked{color:#ffbd70}
+#solar-status{font-size:10px;margin:6px 0 0;color:#ffca91}
+@media(max-width:650px){aside .solar-chart{max-width:560px}.solar-readout dt{font-size:9px}.solar-readout dd{font-size:13px}}

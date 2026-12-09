@@ -37,10 +37,10 @@ def incident(w,s,d):
     wt=np.where((n>0)&(z>0),d*n*w['w']*w['h']/1000,0)
     keep=wt>0
     return n[keep,None], u[keep,None], z[keep,None],wt[keep]
-def score(w,opt,inc,sample=12):
+def ray_weights(w,opt,inc,sample=12):
     mode=opt['mode']; depth=opt['depth']; width=w['w']; height=w['h']
     n,u,z,wt=inc
-    if mode=='none' or not len(wt):return 0.
+    if mode=='none' or not len(wt):return np.zeros(len(wt))
     fractions=(np.arange(sample)+.5)/sample
     x,y=np.meshgrid((fractions-.5)*width,fractions*height)
     x=x.ravel();y=y.ravel()
@@ -55,7 +55,9 @@ def score(w,opt,inc,sample=12):
                 t=(sign*(width/2+.025)-x)/u
                 zz=y+t*z
                 mask|=(t>0)&(t*n<=depth)&(zz>=0)&(zz<=height+.10)
-    return float(wt@mask.mean(axis=1))
+    return mask.mean(axis=1)
+def score(w,opt,inc,sample=12):
+    return float(inc[-1]@ray_weights(w,opt,inc,sample))
 def area(w,o):
     d=o['depth']
     if o['mode']=='top':return (w['w']+.12)*d/math.cos(math.radians(o['tilt']))

@@ -1,5 +1,6 @@
 import * as T from 'three';
 import {createReel} from './reel.js';
+import {solarChart,KBTU,SQFT,FT,IN,DNI_US} from './solar-chart.js';
 import {globe} from './sky.js';
 import {district} from './district.js';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
@@ -47,7 +48,7 @@ const city=district(gpu,gpu.domElement,{
   error(){ $('district-count').textContent='Could not load the district. The underlying study is still available.'; },
   pick(b){
     $('city-name').textContent=b?.name||(!b?'No building selected':b.kind.replaceAll('_',' '));
-    $('city-result').textContent=b?b.height.toFixed(1)+' m · '+b.how+' · '+fmt(b.area)+' m² footprint · '+fmt(Math.hypot(...b.c))+' m from pin':'Click a footprint to inspect it.';
+    $('city-result').textContent=b?(b.height*FT).toFixed(1)+' ft · '+b.how.replace('3.1 m','10.2 ft')+' · '+fmt(b.area*SQFT)+' sq ft footprint · '+fmt(Math.hypot(...b.c)*FT)+' ft from pin':'Click a footprint to inspect it.';
     $('city-id').textContent=b?'Overture ID: '+b.id+(b.sources.length?' · '+b.sources.join(', '):''):'';
     $('city-focus').disabled=!b;
   },
@@ -117,7 +118,7 @@ function pick(tag,shouldFocus=false){
   const w=geoWindows.get(tag), r=app.plan?.rows.find(x=>x.tag===tag);
   const changed=app.selected!==tag;
   app.selected=tag;$('targets').value=r?tag:'';
-  $('identity').textContent=sides[w.aspect]+' · '+w.level.replace('_',' ')+' · Revit #'+tag+(r?' | '+r.name+' '+r.depth.toFixed(2)+' m, '+fmt(r.summer)+' kWh summer sun blocked':' | Original window');
+  $('identity').textContent=sides[w.aspect]+' · '+w.level.replace('_',' ')+' · Revit #'+tag+(r?' | '+r.name+' '+fmt(r.depth*IN)+' in. deep, '+fmt(r.summer*KBTU)+' kBtu summer sun blocked':' | Original window');
   if(changed){app.liveToken++;$('live-info').textContent='';}
   $('live').disabled=false;refreshHighlights();
   if(shouldFocus)focus(w);
@@ -135,22 +136,23 @@ gpu.domElement.addEventListener('pointerup',e=>{
     if(!rc.intersectObjects(occluders,false).length)pick(hit.object.userData.tag);
   }
 });
-const query=()=>new URLSearchParams({budget:$('budget').value,winter:$('winter').value,scope:$('scope').value,level:$('level').value});
-const labels=()=>{$('budget-label').value=$('budget').value+' m²';$('winter-label').value=$('winter').value+'%';stageLabel();};
+const query=()=>new URLSearchParams({budgetSqFt:$('budget').value,winter:$('winter').value,scope:$('scope').value,level:$('level').value});
+const labels=()=>{$('budget-label').value=fmt(+$('budget').value)+' sq ft';$('budget').setAttribute('aria-valuetext',$('budget-label').value);$('winter-label').value=$('winter').value+'%';stageLabel();};
 async function get(url){const r=await fetch(url);const j=await r.json();if(!r.ok)throw new Error(j.error||'Local service failed');return j;}
+const seasonal=solarChart(get);
 let generation=0;
 async function generate(){
   const ticket=++generation,q=query();$('generate').disabled=true;$('case-text').textContent='Evaluating panel options…';
   try {
     const a=await get('/api/plan?'+q);
     if(ticket!==generation)return;
-    app.plan=a;app.query=q;app.view=true;redraw();
+    app.plan=a;app.query=q;app.view=true;redraw();seasonal.refresh(q);
     const pct=(val,total)=>total>0?(100*val/total).toFixed(1)+'%':'—';
     $('summer').textContent=pct(a.metrics.summerCheck,a.total.summerCheck);
     $('winter-result').textContent=pct(a.metrics.winterCheck,a.total.winterCheck);
-    $('case-text').textContent=a.rows.length+' of '+a.eligible+' windows · '+a.metrics.area.toFixed(1)+' m² · '+fmt(a.metrics.summerCheck)+' kWh blocked';
+    $('case-text').textContent=a.rows.length+' of '+a.eligible+' windows · '+fmt(a.metrics.area*SQFT)+' sq ft of panels · '+fmt(a.metrics.summerCheck*KBTU)+' kBtu summer sun blocked';
     const list=$('targets');list.replaceChildren(new Option('Pick a panel in 3D',''));
-    const counts={};for(const r of a.rows){list.add(new Option(sides[r.scope]+' / #'+r.tag+' · '+fmt(r.summer)+' kWh',r.tag));counts[r.scope]=(counts[r.scope]||0)+1;}
+    const counts={};for(const r of a.rows){list.add(new Option(sides[r.scope]+' / #'+r.tag+' · '+fmt(r.summer*KBTU)+' kBtu',r.tag));counts[r.scope]=(counts[r.scope]||0)+1;}
     const bins=$('distribution');bins.replaceChildren();
     for(const s of Object.keys(counts)){const b=document.createElement('button');b.textContent=s+' · '+counts[s];b.onclick=()=>{$('scope').value=s;labels();frame();generate();};bins.append(b);}
     for(const [id,f] of [['csv','csv'],['usd','usd']]){const el=$(id);el.href='/api/download?'+q+'&format='+f;el.removeAttribute('aria-disabled');}
@@ -246,10 +248,10 @@ function drawReplay(){
   const d=replay.data;if(!replay.on||!d)return;
   const i=+$('replay-hour').value;
   const base=d.baseline[i],cut=d.blocked[i];
-  $('replay-time').textContent=replayClock(i)+'–'+replayClock((i+1)%24)+' UTC  ·  '+Math.round(d.dni[i])+' W/m² DNI';
-  $('replay-values').textContent=(app.view?(base-cut).toFixed(1):base.toFixed(1))+' kWh at openings'+(app.view?' · '+cut.toFixed(1)+' kWh blocked':' · existing');
+  $('replay-time').textContent=replayClock(i)+'–'+replayClock((i+1)%24)+' UTC  ·  '+Math.round(d.dni[i]*DNI_US)+' Btu/h·ft² direct sun';
+  $('replay-values').textContent=((app.view?base-cut:base)*KBTU).toFixed(1)+' kBtu at openings'+(app.view?' · '+(cut*KBTU).toFixed(1)+' kBtu blocked':' · existing');
   const w=d.windows[app.selected];
-  $('replay-window').textContent=w?'Window #'+app.selected+': '+(app.view?w[0][i]-w[1][i]:w[0][i]).toFixed(2)+' kWh': 'Warm color = more direct sun';
+  $('replay-window').textContent=w?'Window #'+app.selected+': '+((app.view?w[0][i]-w[1][i]:w[0][i])*KBTU).toFixed(2)+' kBtu': 'Warm color = more direct sun';
   for(const bar of $('replay-bars').children)bar.classList.toggle('active',+bar.dataset.hour===i);
   key.position.copy(vector(d.sun[i]).multiplyScalar(80));key.intensity=.12+d.dni[i]/329;
   tintWindows(i);
@@ -306,7 +308,7 @@ function setupReel(){
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(verts,3));
   const frames=new T.LineSegments(g,new T.LineBasicMaterial({color:0x71dbff,transparent:true,opacity:.65,depthWrite:false,toneMapped:false}));
   frames.visible=false;scene.add(frames);
-  const showPlan=data=>{$('budget').value=data.budget;labels();app.plan=data;app.view=true;redraw();};
+  const showPlan=data=>{$('budget').value=Math.round(data.budget*SQFT);labels();app.plan=data;app.view=true;redraw();};
   function snap(eye,aim){app.cameraMotion=null;camera.position.copy(eye);orbit.target.copy(aim);camera.lookAt(aim);}
   function offset(x,y,z){snap(middle.clone().add(new T.Vector3(x,y,z)),middle);}
   reel=createReel(gpu.domElement,{

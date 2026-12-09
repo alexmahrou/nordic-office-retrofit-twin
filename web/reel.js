@@ -6,6 +6,40 @@ export function createReel(source,api){
  const AM='#ffd08a',BL='#93dff4',INK='#edf8ff',SUB='#adc6d8';
  const times=[0,5.05,12,18.0,24.7,32.2],end=39.5;
  let state=null;
+ const FT2=10.7639104167,KBTU=3.412141633;
+ const usArea=x=>Math.round(x*FT2).toLocaleString('en-US');
+ function solarChart(d,h,show,gap){
+  const x=135,y=979,w=855,height=200, floor=y+height;
+  const base=d.baseline.map(v=>v*KBTU);
+  const proposed=base.map((v,i)=>Math.max(0,v-d.blocked[i]*KBTU));
+  const peak=Math.max(200,Math.ceil(Math.max(...base)/200)*200);
+  const xx=i=>x+w*i/23, yy=value=>floor-height*value/peak;
+  for(let i=0;i<=4;i++){
+    const q=peak*i/4, py=yy(q);
+    c.strokeStyle='#31485f'; c.lineWidth=1; c.beginPath();c.moveTo(x,py);c.lineTo(x+w,py);c.stroke();
+    tx(String(q),x-59,py+8,23,SUB);
+  }
+  for(const [j,label] of [[0,'12 AM'],[6,'6 AM'],[12,'Noon'],[18,'6 PM'],[23,'11 PM']]){
+    c.textAlign=j===0?'left':j===23?'right':'center';tx(label,xx(j),floor+35,24,SUB);c.textAlign='left';
+  }
+  const q=show?ease((gap-3.10)/.85):0;
+  const v=base.map((b,i)=>b+q*(proposed[i]-b));
+  c.beginPath();
+  base.forEach((b,i)=>i?c.lineTo(xx(i),yy(b)):c.moveTo(xx(i),yy(b)));
+  for(let i=23;i>=0;i--) c.lineTo(xx(i),yy(v[i]));
+  c.closePath();c.fillStyle='#e89b503d';c.fill();
+  function trace(points,col){c.beginPath();points.forEach((b,i)=>i?c.lineTo(xx(i),yy(b)):c.moveTo(xx(i),yy(b)));c.strokeStyle=col;c.lineWidth=5;c.lineJoin='round';c.stroke();}
+  if(show)trace(v,AM);
+  trace(base,BL);
+  c.beginPath();c.moveTo(xx(h),y);c.lineTo(xx(h),floor);c.strokeStyle='#879fb5';c.lineWidth=2;c.setLineDash([6,7]);c.stroke();c.setLineDash([]);
+  for(const [n,col] of (show?[[base[h],BL],[v[h],AM]]:[[base[h],BL]])){
+    c.beginPath();c.arc(xx(h),yy(n),8,0,6.3);c.fillStyle=col;c.fill();c.strokeStyle='#101e30';c.lineWidth=3;c.stroke();
+  }
+  tx('kBtu per hour',75,949,25,SUB,650);
+  tx('Existing',530,949,26,BL,750);
+  if(show)tx('With shades',740,949,26,AM,750);
+  tx(show?Math.round(base[h])+' → '+Math.round(proposed[h])+' kBtu at 8 AM UTC':'At 8 AM UTC: '+Math.round(base[h])+' kBtu without shades',75,1262,30,show?AM:BL,750);
+ }
  const ease=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);};
  function tx(s,x,y,size=37,col=INK,weight=600){c.font=weight+' '+size+'px "Segoe UI",sans-serif';c.fillStyle=col;c.fillText(s,x,y);}
  function box(x,y,w,h,color,rad=16){c.fillStyle=color;c.beginPath();c.roundRect(x,y,w,h,rad);c.fill();}
@@ -46,11 +80,11 @@ export function createReel(source,api){
   } else if(k<=3){
     const high=k===3&&gap>=3.0,show=k===3;
     const a=high?plan:small;
-    top(k,'Which windows to shade?','265 modeled openings  ·  Public reference design');
+    top(k,'Which windows to shade?','Feasibility study  /  265 modeled openings  ·  Public reference design');
     if(k===2&&gap<2.65)tx('Switching from map to reference model',66,271,26,AM);
     box(47,987,986,296,'#101e30',18);
     tx('DESIGN CONTROLS',74,1032,26,BL,750);
-    tx('Panel budget',76,1092,34,INK);tx(show?a.budget+' m²':'25 m²',428,1092,38,AM,770);
+    tx('Panel budget',76,1092,34,INK);tx(usArea(a.budget)+' sq ft',428,1092,38,AM,770);
     tx('Max winter sun loss',595,1092,29,INK);tx('20%',917,1092,35,BL,700);
     bar(78,1117,425,10,k===3?fade(2.2,3.0,.20,.67,gap):.20,AM);
     bar(598,1117,392,10,.333,BL);
@@ -58,23 +92,20 @@ export function createReel(source,api){
     tx(show?a.rows.length+' windows selected':'Window openings highlighted',414,1210,31,show?AM:BL,700);
   }else if(k===4){
     const before=gap<3.1,h=8;
-    top(k,'Check the same hour','June 21, 2024  ·  08:00–09:00 UTC');
-    box(47,971,986,304,'#101e30',18);
-    chip('Existing',73,1003,146,before);chip('Proposal',231,1003,163,!before);
-    tx(Math.round(before?d.baseline[h]:d.baseline[h]-d.blocked[h])+' kWh at the openings',74,1131,48,before?BL:AM,750);
-    const m=Math.max(...d.baseline);
-    for(let i=0;i<24;i++){const hh=7+55*d.baseline[i]/m;box(76+38*i,1222-hh,30,hh,i===h?AM:'#345670',3);}
-    tx('Modeled direct sun, not a utility-bill estimate.',75,1264,26,SUB);
+    top(k,'What changes over a day?','June 21, 2024  /  Historical weather, UTC time');
+    box(47,842,986,455,'#101e30',18);
+    tx('MODELED DIRECT SUN AT THE WINDOWS',75,895,30,INK,750);
+    solarChart(d,h,!before,gap);
   }else{
-    top(k,'From design to scope','One window at a time  ·  source IDs preserved');
+    top(k,'A scope to send for pricing','One window at a time  ·  source IDs preserved');
     box(47,903,986,378,'#101e30',18);
-    tx(plan.rows.length+' windows  ·  '+plan.metrics.area.toFixed(1)+' m² of shade panels',77,968,43,AM,760);
+    tx(plan.rows.length+' windows  ·  '+usArea(plan.metrics.area)+' sq ft of shade panels',77,968,43,AM,760);
     line(77,993,914);
     tx('WINDOW ID',78,1035,24,BL);tx('PANEL',398,1035,24,BL);tx('AREA',851,1035,24,BL);
     for(const [i,r] of plan.rows.slice(0,3).entries()){
-      const y=1085+i*50;tx('#'+r.tag,79,y,34);tx(r.name,398,y,34);tx(r.area.toFixed(2)+' m²',827,y,33);
+      const y=1085+i*50;tx('#'+r.tag,79,y,34);tx(r.name,398,y,34);tx((r.area*FT2).toFixed(1)+' sq ft',827,y,33);
     }
-    tx('Export: CSV schedule + OpenUSD proposal',78,1252,31,BL,680);
+    tx('Panel quantities for pricing, not a savings forecast.',78,1252,29,BL,680);
   }
   box(65,1313,950,4,'#38546a',2);box(65,1313,Math.max(4,950*Math.min(1,v/end)),4,AM,2);
   if(v>=end){state.recording=false;state.rec.stop();}

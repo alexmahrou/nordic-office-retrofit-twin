@@ -4,10 +4,10 @@
 
 | Panel limit | Windows selected | Actual panel area | Summer direct sun blocked at openings |
 | --- | ---: | ---: | ---: |
-| 25 m² | 27 | 24.936 m² | 4,893 kWh |
-| 80 m² | 88 | 79.905 m² | 15,787 kWh |
+| 269 sq ft | 27 | 268 sq ft | 16,695 kBtu |
+| 861 sq ft | 88 | 860 sq ft | 53,868 kBtu |
 
-Both examples use a 20% maximum modeled winter direct-sun reduction in the 2023 selection data. Summer results in the table are scored separately on 2024 weather. Area is a design constraint, not a price; blocked incident solar energy is not avoided heating, cooling, or electricity.
+US display values are rounded; the original worked cases are exactly 25 and 80 m² in the solver. Both examples use a 20% maximum modeled winter direct-sun reduction in the 2023 selection data. Summer results in the table are scored separately on 2024 weather. Area is a design constraint, not a price; blocked incident solar energy is not avoided heating, cooling, or electricity.
 
 The 78.3 MB concrete Revit file was published to Forma. A verified lookup of one window returned a 738-byte GraphQL **response body**. The separate viewer geometry was prepared once from public IFC. The payload comparison is not a bill, a network benchmark, or a claim that the viewer never downloads geometry.
 
@@ -26,7 +26,7 @@ The app is a Windows-tested single-user workstation prototype. The browser study
 - [sources/](sources/) verifies input and fetches public weather and globe data.
 - [geometry/](geometry/) converts IFC to OpenUSD and retains source IDs.
 - [facade/](facade/) calculates window exposure, generates candidates, and selects a feasible schedule.
-- [web/](web/) serves the browser study, weather replay, exports, map context, and walkthrough recorder.
+- [web/](web/) serves the browser study, daily summer/winter comparison, hourly weather replay, exports, map context, and walkthrough recorder.
 - [bridge/](bridge/) fetches selected published Autodesk records; it does not write into Forma.
 - [kit/](kit/) contains original Omniverse Kit extensions for local evaluation.
 - [tests/](tests/) contains offline checks; the runbook also describes full local smoke tests.

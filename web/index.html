@@ -10,7 +10,7 @@
 </head>
 <body>
 <header>
- <div class="brand"><span class="logo">◩</span><div><small>DESIGN STUDY / 01</small><h1>Nordic Office</h1></div></div>
+ <div class="brand"><span class="logo">◩</span><div><small>FEASIBILITY STUDY / 01</small><h1>Nordic Office</h1></div></div>
  <div class="header-center"><span class="headerLabel">RETROFIT LAB</span><span>Southern Finland · reference site</span></div>
  <div id="service" class="status" role="status"><i></i><span>Opening local twin</span></div>
 </header>
@@ -61,9 +61,10 @@
   </section>
   <section class="controls">
    <div class="section-label"><span>01</span> DESIGN SCENARIO</div>
+   <div class="feasibility"><h2>Which windows should we shade first?</h2><p>Check which openings get the most direct summer sun, compare what shade would block, and send a shortlist for pricing.</p></div>
    <div class="select-row"><label>FAÇADE<select id="scope"><option value="All">All sides</option><option value="SE">Southeast</option><option value="SW">Southwest</option><option value="NW">Northwest</option><option value="NE">Northeast</option></select></label><label>LEVEL<select id="level"><option value="All">All levels</option><option value="Level_01">Level 01</option><option value="Level_02">Level 02</option><option value="Level_03">Level 03</option><option value="Level_04">Level 04</option></select></label></div>
-   <label class="range-label" for="budget">Panel budget <output id="budget-label">80 m²</output></label><input id="budget" type="range" min="0" max="320" step="1" value="80">
-   <div class="quick"><button data-budget="25">25 m²</button><button data-budget="80">80 m²</button><button data-budget="160">160 m²</button></div>
+   <label class="range-label" for="budget">Panel area limit <output id="budget-label">861 sq ft</output></label><input id="budget" type="range" min="0" max="3444" step="1" value="861">
+   <div class="quick"><button data-budget="269">269 sq ft</button><button data-budget="861">861 sq ft</button><button data-budget="1722">1,722 sq ft</button></div>
    <label class="range-label" for="winter">Max winter sun loss <output id="winter-label">20%</output></label><input id="winter" type="range" min="0" max="60" step="1" value="20">
    <button class="generate" id="generate">Generate proposal <span>↗</span></button>
   </section>
@@ -71,7 +72,18 @@
    <div class="section-label"><span>02</span> 2024 WEATHER CHECK</div>
    <div class="numbers"><div><strong id="summer">–</strong><small>summer sun blocked</small></div><div><strong id="winter-result">–</strong><small>winter sun lost</small></div></div>
    <p id="case-text" aria-live="polite">Evaluating the source window geometry.</p>
+   <div class="solar-chart" aria-label="2024 solar feasibility time series">
+    <div class="solar-head"><div><strong>Direct sun at windows</strong><small>2024 held-out weather · kBtu/day</small></div>
+     <div class="solar-season" aria-label="Season"><button id="solar-summer" aria-pressed="true">Summer</button><button id="solar-winter" aria-pressed="false">Winter</button></div></div>
+    <div class="solar-legend"><span><i></i>Existing</span><span><i></i>Proposed</span></div>
+    <svg id="solar-plot" viewBox="0 0 305 118" role="img" aria-label="Daily existing versus proposed model results"></svg>
+    <label class="sr" for="solar-day">Inspect a day and compare modeled direct sunlight in kBtu</label>
+    <input id="solar-day" type="range" min="0" max="91" value="0" disabled>
+    <dl class="solar-readout"><div><dt>Day (UTC)</dt><dd id="solar-selected-date">–</dd></div><div><dt>Existing</dt><dd id="solar-daily-existing">–</dd></div><div><dt>Proposed</dt><dd id="solar-daily-proposed">–</dd></div><div><dt>Blocked</dt><dd id="solar-daily-blocked">–</dd></div></dl>
+    <p id="solar-status" role="status">Loading daily weather series…</p>
+   </div>
    <div id="distribution" class="distribution" aria-label="Selected windows by side"></div>
+   <small class="study-note">Use the comparison to decide what to price. These are modeled sunlight figures, not energy-bill savings or a cost estimate.</small>
   </section>
   <section class="inspection">
    <div class="section-label"><span>03</span> ELEMENT INSPECTOR</div>
@@ -86,6 +98,6 @@
  <div><strong>Local geometry</strong> <span id="geometry-size">· OpenUSD</span><span class="dot">•</span><span>GraphQL on demand</span></div>
  <div><a id="csv" aria-disabled="true">Window schedule CSV ↓</a><a id="usd" aria-disabled="true">OpenUSD proposal ↓</a><button id="method">Method & sources</button><button id="make-reel" hidden disabled>Render portrait reel</button><a id="reel-download" hidden>Download reel ↓</a></div>
 </footer>
-<dialog id="details"><form method="dialog"><button value="cancel" class="close" aria-label="Close">×</button></form><small>MODEL / WEATHER / DATA</small><h2>What this study measures</h2><p>The model is Nordic BIM4LCA’s concrete office reference design, not an occupied building. The browser renders a conversion of the same OpenUSD used in Kit. Autodesk is queried only when you verify an element.</p><p>24 shade options are evaluated per window. The proposal is picked using 2023 weather; 2024 is scored separately. The output is modeled direct solar energy at the openings, not cooling savings, electricity, daylight compliance or a cost estimate. Building and adjacent-panel shadows are not in the calculation.</p><p>Summer: June–August. Winter: February–March. Weather: ERA5 historical reanalysis. Replay maps the preceding hour average to each displayed UTC hour, with midpoint solar direction. Window facings verified against story slabs. Globe cartography: Natural Earth. District context: Overture Maps, OpenStreetMap, Esri and ESA WorldCover. District heights are labeled individually.</p><ul><li><a href="https://www.nordicsustainableconstruction.com/knowledge/2024/august/bim4lca-files" target="_blank" rel="noreferrer">Nordic BIM4LCA · CC BY-SA 4.0</a></li><li><a href="https://open-meteo.com/en/docs/historical-weather-api" target="_blank" rel="noreferrer">Open-Meteo historical weather</a></li></ul></dialog>
+<dialog id="details"><form method="dialog"><button value="cancel" class="close" aria-label="Close">×</button></form><small>MODEL / WEATHER / DATA</small><h2>What this study measures</h2><p>The model is Nordic BIM4LCA’s concrete office reference design, not an occupied building. The browser renders a conversion of the same OpenUSD used in Kit. Autodesk is queried only when you verify an element.</p><p>Exterior shades can reduce direct sunlight that contributes to summer heat and glare. They can also block useful winter sun. We model sunlight incident on the window opening, and how much a shade intercepts; we do not model indoor glare, temperatures, HVAC use, or utility bills. 24 shade options are evaluated per window. The proposal is picked using 2023 weather; 2024 is scored separately. The output is modeled direct solar energy at the openings, not cooling savings, electricity, daylight compliance or a cost estimate. Building and adjacent-panel shadows are not in the calculation.</p><p>Summer: June–August. Winter: February–March. Weather: ERA5 historical reanalysis. The daily series sums the hourly intervals for each date; use its date slider or hover to compare the existing and proposal lines. Replay maps the preceding hour average to each displayed UTC hour, with midpoint solar direction. Window facings verified against story slabs. Globe cartography: Natural Earth. District context: Overture Maps, OpenStreetMap, Esri and ESA WorldCover. District heights are labeled individually.</p><ul><li><a href="https://www.nordicsustainableconstruction.com/knowledge/2024/august/bim4lca-files" target="_blank" rel="noreferrer">Nordic BIM4LCA · CC BY-SA 4.0</a></li><li><a href="https://open-meteo.com/en/docs/historical-weather-api" target="_blank" rel="noreferrer">Open-Meteo historical weather</a></li></ul></dialog>
 </body>
 </html>
