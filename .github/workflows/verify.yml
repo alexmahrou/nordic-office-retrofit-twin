@@ -1,0 +1,33 @@
+name: Verify source
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: windows-2025
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
+        with:
+          python-version: '3.12.13'
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: '22.23.2'
+          package-manager-cache: false
+      - run: python -m pip install --require-hashes --only-binary=:all: -r requirements-windows-py312.txt
+      - run: python -m pip check
+      - run: npm --prefix web ci --ignore-scripts --no-audit --no-fund
+      - run: npm --prefix web audit --omit=dev
+      - run: python -m unittest discover -s tests -v
+      - name: Browser source syntax
+        shell: pwsh
+        run: |
+          Get-ChildItem web -File -Filter *.js | ForEach-Object {
+            Get-Content -Raw $_ | node --input-type=module --check
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }

@@ -1,0 +1,12 @@
+# Security and supply chain
+
+This prototype is deliberately **loopback only**. Neither the browser server nor the Autodesk bridge is a supported public deployment. The browser server's static routes are allowlisted, without generic filesystem serving; the browser uses a restrictive CSP and same-origin resource policy. The optional bridge exposes fixed read-only queries, no arbitrary query proxy, strict tag/GUID inputs, fixed Autodesk endpoints, bounded responses, and loopback checks. It uses native OAuth PKCE with a fresh callback state and tokens only in process memory. Stop the bridge when finished. No client secret is needed for the native app.
+
+Only local data needed for the study is served. Optional Autodesk auth and external public-data acquisition are separate from offline operation. Dependencies for CPython 3.12 on Windows x64 have exact versions and per-wheel SHA-256 values. Three.js is locked with npm's integrity hash; install with npm ci --ignore-scripts. CI uses only read access and commit-pinned official actions. It has no deployment credentials or secret-backed test inputs. Dependency updates should be reviewed for upstream releases, advisories, and license changes; resolve and re-hash replacements for the supported platform and rerun the tests. Pinning makes releases reproducible; it is not a vulnerability assessment.
+
+Do not commit credentials, environment files, Autodesk API responses, runtime logs, build outputs, generated models, recorded footage, publisher downloads, or third-party SDKs. Use a fresh allowlisted source tree for handoff. Review Git history and the staged diff before pushing. Confirm visibility and collaborators before sharing or making a repository public. Use GitHub secret scanning/push protection where your plan supports it. Treat findings privately and do not attach a token or client output to a public issue.
+
+A production environment additionally needs identity and access reviews, secure deployment and certificate management, audit logs, appropriate telemetry, source-version attestation, policy for stale data and dependency maintenance. No public cloud deployment, system security assessment, or ISO compliance certification is claimed.
+
+
+December 9, 2026 verification snapshot: npm audit reported zero advisories for the locked browser package; a batch query to Google OSV reported zero known advisories for the ten locked PyPI packages. These results are point-in-time database checks, not a guarantee.

@@ -1,0 +1,10 @@
+
+[package]
+version = "0.1.0"
+title = "Nordic Office inspection"
+description = "Select a publisher IFC element and verify its Autodesk record."
+[dependencies]
+"omni.usd" = {}
+"omni.ui" = {}
+[[python.module]]
+name = "nordic_inspect"

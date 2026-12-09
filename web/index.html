@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0c151f">
+<title>Nordic Office | Retrofit Studio</title>
+<link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="/app.css">
+<script type="importmap">{"imports":{"three":"/three/build/three.module.js","three/addons/":"/three/examples/jsm/"}}</script>
+<script type="module" src="/app.js"></script>
+</head>
+<body>
+<header>
+ <div class="brand"><span class="logo">◩</span><div><small>DESIGN STUDY / 01</small><h1>Nordic Office</h1></div></div>
+ <div class="header-center"><span class="headerLabel">RETROFIT LAB</span><span>Southern Finland · reference site</span></div>
+ <div id="service" class="status" role="status"><i></i><span>Opening local twin</span></div>
+</header>
+<main>
+ <section class="stage" aria-label="Interactive building model">
+  <div id="viewer"></div>
+  <section id="globe-ui" hidden aria-label="Reference site map">
+   <div class="geo-ident"><small>01 / GEOGRAPHIC CONTEXT</small><h2>Southern Finland</h2><p>60.47472° N · 25.09493° E</p><p id="globe-status">Reference coordinates used for the weather model. Not a surveyed building location.</p><button id="enter-site">Fly to Järvenpää <span>↗</span></button></div>
+   <button id="close-globe" aria-label="Return to model">×</button>
+   <p class="geo-credit">Made with Natural Earth · drag to rotate</p>
+  </section>
+  <div id="district-hud" hidden aria-label="District viewpoints">
+   <div class="district-badge"><small>JÄRVENPÄÄ / FINLAND</small><strong>District view</strong><span id="district-count">Loading mapped context…</span></div>
+   <div class="district-tabs"><button id="city-aerial">Aerial</button><button id="city-low">Low pass</button><button id="city-blue" aria-pressed="false">Blue hour</button><button id="city-globe">Globe</button></div>
+   <div id="city-attribution">Overture Maps · © OpenStreetMap contributors · Microsoft ML Buildings · Esri Community Maps · ESA WorldCover</div>
+  </div>
+  <div class="layer-top">
+   <div class="view-label"><small>CONCRETE DESIGN</small><strong id="view-title">Whole building</strong><span id="footprint">Loading OpenUSD geometry</span></div>
+   <div class="switch" aria-label="Comparison"><button id="before" aria-pressed="false">Existing</button><button id="after" aria-pressed="true">Proposal</button></div>
+  </div>
+  <div id="load" role="status"><span class="loader"></span>Loading the full building</div>
+  <section id="replay" hidden aria-label="Hourly weather replay">
+   <div class="replay-top"><div><small>2024 / HOURLY WEATHER</small><strong id="replay-time">Loading…</strong></div>
+    <select id="replay-date" aria-label="Replay date"><option value="2024-06-21">Jun 21 · Summer</option><option value="2024-08-15">Aug 15 · Late summer</option><option value="2024-03-20">Mar 20 · Early spring</option></select>
+    <button id="replay-play" aria-label="Play weather replay">Play</button>
+   </div>
+   <div id="replay-bars" aria-hidden="true"></div>
+   <label class="sr" for="replay-hour">Hour UTC</label><input id="replay-hour" type="range" min="0" max="23" value="8" step="1">
+   <div class="replay-bottom"><span id="replay-values" aria-live="polite"></span><span id="replay-window"></span></div>
+  </section>
+  <div class="stage-bottom">
+   <div class="shortcuts"><button id="globe">Globe</button><button id="district-button">District</button><button id="frame">Frame view</button><button id="top">Top</button><button id="mode" aria-pressed="false">Solar overlay</button><button id="replay-toggle" aria-pressed="false">Weather replay</button></div>
+   <div class="legend"><span id="legend-dot"></span><span id="legend-text">Generated panels</span><span class="instructions">Drag to orbit · scroll to zoom · click a panel</span></div>
+  </div>
+ </section>
+ <aside aria-label="Design controls">
+  <section id="district-details" hidden>
+   <div class="section-label"><span>02</span> THE WEATHER SITE</div>
+   <h2>Järvenpää</h2><p>Orbit the district or click any mapped building. The gold marker shows the coordinates used for the solar replay.</p>
+   <button id="city-study">Open Nordic Office study <span>↗</span></button>
+   <p class="city-note">The office is a BIM reference design, not a surveyed building at this pin. The district and study are separate views.</p>
+   <hr><div class="section-label"><span>03</span> MAP FEATURE</div>
+   <strong id="city-name">No building selected</strong><p id="city-result">Click a footprint to inspect it.</p>
+   <p id="city-id"></p><button id="city-focus" disabled>Frame selected building</button><p><a href="/Jarvenpaa-District.usdc" download>Download district OpenUSD ↓</a></p>
+   <hr><div class="section-label">SOURCES</div><p id="city-source"></p>
+   <p>Heights are labeled as source values or estimated massing. Ground, canopy placement, and visual lighting are illustrative; nearby blocks are not included in the retrofit’s solar calculation.</p>
+   <p><a href="https://docs.overturemaps.org/schema/reference/buildings/building/" target="_blank" rel="noreferrer">Overture data and schema ↗</a><br><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap attribution ↗</a></p>
+  </section>
+  <section class="controls">
+   <div class="section-label"><span>01</span> DESIGN SCENARIO</div>
+   <div class="select-row"><label>FAÇADE<select id="scope"><option value="All">All sides</option><option value="SE">Southeast</option><option value="SW">Southwest</option><option value="NW">Northwest</option><option value="NE">Northeast</option></select></label><label>LEVEL<select id="level"><option value="All">All levels</option><option value="Level_01">Level 01</option><option value="Level_02">Level 02</option><option value="Level_03">Level 03</option><option value="Level_04">Level 04</option></select></label></div>
+   <label class="range-label" for="budget">Panel budget <output id="budget-label">80 m²</output></label><input id="budget" type="range" min="0" max="320" step="1" value="80">
+   <div class="quick"><button data-budget="25">25 m²</button><button data-budget="80">80 m²</button><button data-budget="160">160 m²</button></div>
+   <label class="range-label" for="winter">Max winter sun loss <output id="winter-label">20%</output></label><input id="winter" type="range" min="0" max="60" step="1" value="20">
+   <button class="generate" id="generate">Generate proposal <span>↗</span></button>
+  </section>
+  <section class="results">
+   <div class="section-label"><span>02</span> 2024 WEATHER CHECK</div>
+   <div class="numbers"><div><strong id="summer">–</strong><small>summer sun blocked</small></div><div><strong id="winter-result">–</strong><small>winter sun lost</small></div></div>
+   <p id="case-text" aria-live="polite">Evaluating the source window geometry.</p>
+   <div id="distribution" class="distribution" aria-label="Selected windows by side"></div>
+  </section>
+  <section class="inspection">
+   <div class="section-label"><span>03</span> ELEMENT INSPECTOR</div>
+   <label for="targets" class="sr">Choose a proposed panel</label><select id="targets"><option value="">Pick a panel in 3D</option></select>
+   <div id="identity" aria-live="polite">Select an orange panel to trace it to the original window.</div>
+   <button id="live" disabled>Verify in Autodesk <span>↗</span></button>
+   <div id="live-info" aria-live="polite"></div>
+  </section>
+ </aside>
+</main>
+<footer>
+ <div><strong>Local geometry</strong> <span id="geometry-size">· OpenUSD</span><span class="dot">•</span><span>GraphQL on demand</span></div>
+ <div><a id="csv" aria-disabled="true">Window schedule CSV ↓</a><a id="usd" aria-disabled="true">OpenUSD proposal ↓</a><button id="method">Method & sources</button><button id="make-reel" hidden disabled>Render portrait reel</button><a id="reel-download" hidden>Download reel ↓</a></div>
+</footer>
+<dialog id="details"><form method="dialog"><button value="cancel" class="close" aria-label="Close">×</button></form><small>MODEL / WEATHER / DATA</small><h2>What this study measures</h2><p>The model is Nordic BIM4LCA’s concrete office reference design, not an occupied building. The browser renders a conversion of the same OpenUSD used in Kit. Autodesk is queried only when you verify an element.</p><p>24 shade options are evaluated per window. The proposal is picked using 2023 weather; 2024 is scored separately. The output is modeled direct solar energy at the openings, not cooling savings, electricity, daylight compliance or a cost estimate. Building and adjacent-panel shadows are not in the calculation.</p><p>Summer: June–August. Winter: February–March. Weather: ERA5 historical reanalysis. Replay maps the preceding hour average to each displayed UTC hour, with midpoint solar direction. Window facings verified against story slabs. Globe cartography: Natural Earth. District context: Overture Maps, OpenStreetMap, Esri and ESA WorldCover. District heights are labeled individually.</p><ul><li><a href="https://www.nordicsustainableconstruction.com/knowledge/2024/august/bim4lca-files" target="_blank" rel="noreferrer">Nordic BIM4LCA · CC BY-SA 4.0</a></li><li><a href="https://open-meteo.com/en/docs/historical-weather-api" target="_blank" rel="noreferrer">Open-Meteo historical weather</a></li></ul></dialog>
+</body>
+</html>

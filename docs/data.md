@@ -1,0 +1,15 @@
+# Source data and rights
+
+| Input | Provenance and rights | What the code does |
+| --- | --- | --- |
+| Concrete and timber Nordic office IFC/Revit | [Nordic Sustainable Construction BIM4LCA sample files](https://www.nordicsustainableconstruction.com/knowledge/2024/august/bim4lca-files), credited to Nordic Innovation, CC BY-SA 4.0 | Converts publisher geometry and classifies geometry for display. Source files and derivatives are not checked in. Retain attribution and share-alike obligations if redistributing an adaptation. |
+| Hourly direct normal irradiance | [Open-Meteo Historical API](https://open-meteo.com/en/docs/historical-weather-api) using ERA5 reanalysis; consult Open-Meteo terms and attribute both Open-Meteo and the Copernicus Climate Change Service (C3S) when using the data | Reads ERA5 2023 and 2024 direct solar irradiance in UTC. Weather is reconstructed historical weather, not building telemetry. Data is downloaded locally, never committed. |
+| City context | [Overture Maps](https://docs.overturemaps.org/) 2026-11-18.0. Includes Overture Maps, © OpenStreetMap contributors, Microsoft ML Buildings, Esri Community Maps, and ESA WorldCover. See [theme-level attribution and licensing](https://docs.overturemaps.org/attribution/) before distribution. | Clips and simplifies footprints, transport, water and land cover. Retains Overture building IDs and labels estimated heights. Raw and derived city data are not committed. |
+| Globe land boundaries | [Natural Earth](https://www.naturalearthdata.com/about/terms-of-use/), public domain. 1:110m land, version 5.1.2. | Fetches the upstream GeoJSON at its versioned release. |
+| Authored metadata | Your separately authorized Autodesk project containing the matching published RVT | Optional read-only private lookup. Tokens, project/application identifiers, and real API response dumps are not in this repository. |
+
+The study uses the concrete **architectural** design (not an MEP federation). The optional timber stage is a separate design variant. The example is not asserted to be a real surveyed property in Järvenpää. Approximate reference coordinates 60.47472° N, 25.09493° E anchor weather and the district visual separately. Do not infer an as-built or real address. Inspect IFC coordinate transforms before using project geometry elsewhere.
+
+The source verification script checks artifact SHA-256 values for the exact studied IFC files. It validates weather inputs' structure and coverage; upstream weather metadata may vary, so weather bytes are not claimed to be identical across downloads. The stored geometry, weather and map samples are intentionally absent from Git. Daily replay is direct beam at the apertures. It excludes neighboring-building and self-shading, diffuse daylight, glazing transmittance, HVAC response, price, and measured savings.
+
+No software license is granted by the data license. Obtain permission from the repository owner before redistributing the software; NVIDIA, Autodesk and independently installed dependencies have their own terms.

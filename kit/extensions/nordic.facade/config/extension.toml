@@ -1,0 +1,9 @@
+[package]
+version = "0.1.0"
+title = "Nordic facade design lab"
+description = "Generate budget-constrained shading proposals on the concrete Nordic Office model."
+[dependencies]
+"nordic.inspect" = {}
+"omni.kit.viewport.utility" = {}
+[[python.module]]
+name = "nordic_facade"
